@@ -234,7 +234,7 @@ export function RepoHeader() {
           <Avatar src={r.ownerAvatar} name={r.owner} size={40} className="rounded-xl" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate font-serif text-xl font-semibold tracking-tight">{r.fullName}</h1>
+              <p className="truncate font-serif text-xl font-semibold tracking-tight">{r.fullName}</p>
               {r.private && (
                 <Badge variant="muted">
                   <Lock /> Private

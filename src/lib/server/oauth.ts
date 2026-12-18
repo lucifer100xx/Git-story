@@ -56,6 +56,8 @@ async function postToken(params: Record<string, string>): Promise<TokenResponse 
       body,
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
+      // Credentials are attached: never follow a redirect to another host.
+      redirect: "error",
     });
     if (!res.ok) return null;
     return (await res.json()) as TokenResponse;
@@ -80,6 +82,8 @@ export async function fetchUser(token: string): Promise<SessionUser | null> {
       headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "GitStory" },
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
+      // Credentials are attached: never follow a redirect to another host.
+      redirect: "error",
     });
     if (!res.ok) return null;
     const u = (await res.json()) as { id: number; login: string; name: string | null; avatar_url: string | null };
@@ -107,6 +111,8 @@ export async function revokeGrant(token: string): Promise<boolean> {
       body: JSON.stringify({ access_token: token }),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
+      // Credentials are attached: never follow a redirect to another host.
+      redirect: "error",
     });
     return res.status === 204 || res.status === 404;
   } catch {

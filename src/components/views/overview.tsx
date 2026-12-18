@@ -90,7 +90,9 @@ export function OverviewView() {
     <div className="flex flex-col gap-8">
       <section className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          {r.description && <p className="font-serif text-xl leading-snug text-pretty sm:text-2xl">{r.description}</p>}
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Overview</p>
+          <h1 className="mt-1 font-serif text-3xl font-semibold tracking-tight sm:text-[2.1rem]">{r.name}</h1>
+          {r.description && <p className="mt-2 font-serif text-xl leading-snug text-pretty text-muted-foreground sm:text-2xl">{r.description}</p>}
           <div className="mt-3 flex flex-wrap gap-1.5">
             {r.license && (
               <Badge variant="outline">
