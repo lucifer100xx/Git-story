@@ -20,12 +20,12 @@ export function useCommitDetail(commit: Commit, enabled: boolean) {
   const { analysis } = useRepo();
   const [detail, setDetail] = React.useState<Commit | null>(commit.files ? commit : null);
   const [error, setError] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(false);
+  const shouldFetch = enabled && !detail && !error && Boolean(analysis) && analysis?.scope !== "demo";
+  const loading = shouldFetch;
   React.useEffect(() => {
     if (!enabled || detail || !analysis || analysis.scope === "demo") return;
     let cancelled = false;
     const ac = new AbortController();
-    setLoading(true);
     (async () => {
       const cached = await getCommitDetail(analysis.id, commit.sha).catch(() => null);
       if (cached) return cached;
@@ -34,8 +34,7 @@ export function useCommitDetail(commit: Commit, enabled: boolean) {
       return res.data;
     })()
       .then((c) => !cancelled && setDetail(c))
-      .catch((e) => !cancelled && setError(describeError(e).message))
-      .finally(() => !cancelled && setLoading(false));
+      .catch((e) => !cancelled && setError(describeError(e).message));
     return () => {
       cancelled = true;
       ac.abort();

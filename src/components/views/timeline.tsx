@@ -111,6 +111,7 @@ export function TimelineView() {
   const [pathState, setPathState] = React.useState<{ loading: boolean; error: string | null }>({ loading: false, error: null });
   const [expanded, setExpanded] = React.useState<Set<string>>(new Set());
   const [loadingOlder, setLoadingOlder] = React.useState(false);
+  const [olderError, setOlderError] = React.useState<string | null>(null);
 
   const branchOptions = [a.repo.defaultBranch, ...a.coverage.branchesLoaded];
   const branchSet = React.useMemo(() => {
@@ -360,8 +361,11 @@ export function TimelineView() {
             disabled={loadingOlder}
             onClick={async () => {
               setLoadingOlder(true);
+              setOlderError(null);
               try {
                 await loadOlder(3);
+              } catch (err) {
+                setOlderError(describeError(err).message);
               } finally {
                 setLoadingOlder(false);
               }
@@ -369,6 +373,11 @@ export function TimelineView() {
           >
             {loadingOlder && <Loader2 className="animate-spin" />} Load 300 older commits
           </Button>
+          {olderError && (
+            <p className="text-sm text-destructive" role="alert">
+              {olderError}
+            </p>
+          )}
         </div>
       )}
     </div>

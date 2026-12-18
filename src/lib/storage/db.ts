@@ -115,7 +115,7 @@ export async function listAnalyses(): Promise<Omit<StoredAnalysis, "analysis">[]
   if (!idbAvailable()) return [];
   const d = await db();
   const all = await d.getAll("analyses");
-  return all.map(({ analysis: _a, ...rest }) => rest).sort((a, b) => b.savedAt - a.savedAt);
+  return all.map((r) => ({ id: r.id, key: r.key, scope: r.scope, savedAt: r.savedAt, sizeBytes: r.sizeBytes, pinned: r.pinned })).sort((a, b) => b.savedAt - a.savedAt);
 }
 
 export async function setPinned(id: string, pinned: boolean) {

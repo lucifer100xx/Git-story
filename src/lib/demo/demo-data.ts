@@ -76,7 +76,8 @@ const PHASES: Phase[] = [
   { months: 3, weights: { feature: 2, fix: 2, deps: 2, refactor: 1, ci: 1 }, areas: ["editor", "ui", "storage"], authors: [3, 5, 6, 0], perWeek: 2 },
 ];
 
-export function buildDemoAnalysis(now = Date.now()): Analysis {
+/** Anchored to the start of the UTC day so server and client render the same dataset. */
+export function buildDemoAnalysis(now = Math.floor(Date.now() / 86_400_000) * 86_400_000): Analysis {
   const rand = mulberry32(20240611);
   const pick = <T,>(arr: T[]) => arr[Math.floor(rand() * arr.length)];
   const hex = () => Array.from({ length: 40 }, () => "0123456789abcdef"[Math.floor(rand() * 16)]).join("");

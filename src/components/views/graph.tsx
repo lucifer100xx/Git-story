@@ -129,7 +129,7 @@ export function GraphView() {
     const idx = layout.nodes.findIndex((n) => n.sha === sha);
     if (idx >= visible) setVisible(Math.ceil((idx + 1) / PAGE) * PAGE);
     setSelected(sha);
-    setFocus({ id: sha, n: Date.now() });
+    setFocus((f) => ({ id: sha, n: (f?.n ?? 0) + 1 }));
   };
 
   const unloaded = a.branches.filter((b) => b.name !== a.repo.defaultBranch && !a.coverage.branchesLoaded.includes(b.name) && !d.bySha.has(b.sha));

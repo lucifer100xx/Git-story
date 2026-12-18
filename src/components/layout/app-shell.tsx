@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHydrated } from "@/lib/hooks";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -121,8 +122,7 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
 
 function ThemeMenu() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
   const Icon = !mounted ? Monitor : theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
   return (
     <DropdownMenu>
@@ -185,30 +185,46 @@ function AccountMenu() {
   );
 }
 
+// The sidebar preference lives in localStorage; reading it through an external
+// store keeps the server render (expanded) and the client in sync without effects.
+const collapseListeners = new Set<() => void>();
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(COLLAPSE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function setCollapsedPref(v: boolean) {
+  try {
+    window.localStorage.setItem(COLLAPSE_KEY, v ? "1" : "0");
+  } catch {
+    /* storage blocked (e.g. strict privacy mode): the sidebar stays expanded */
+  }
+  for (const l of collapseListeners) l();
+}
+function useCollapsed() {
+  return React.useSyncExternalStore(
+    (cb) => {
+      collapseListeners.add(cb);
+      window.addEventListener("storage", cb);
+      return () => {
+        collapseListeners.delete(cb);
+        window.removeEventListener("storage", cb);
+      };
+    },
+    readCollapsed,
+    () => false,
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [collapsed, setCollapsed] = React.useState(false);
+  const collapsed = useCollapsed();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const pathname = usePathname();
   const presenting = /\/present$/.test(pathname);
 
-  React.useEffect(() => {
-    try {
-      setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === "1");
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  const toggle = () => {
-    setCollapsed((c) => {
-      try {
-        window.localStorage.setItem(COLLAPSE_KEY, c ? "0" : "1");
-      } catch {
-        /* ignore */
-      }
-      return !c;
-    });
-  };
+  const toggle = () => setCollapsedPref(!collapsed);
 
   if (presenting) return <>{children}</>;
 

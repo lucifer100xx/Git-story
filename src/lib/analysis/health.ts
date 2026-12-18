@@ -1,5 +1,5 @@
 import type { Analysis } from "@/lib/types";
-import { DAY, type Derived, derive, median, monthKey, tagDates } from "./derive";
+import { DAY, type Derived, derive, median, monthKey, monthRange, tagDates } from "./derive";
 
 /**
  * Transparent, rule-based project signals. These describe observable
@@ -94,7 +94,9 @@ export function healthChecks(analysis: Analysis, now = Date.now(), dIn?: Derived
 
   // Maintenance consistency: share of the last 12 months with at least one commit.
   const windowStart = now - 365 * DAY;
-  const months = new Set(d.main.filter((c) => c.time >= windowStart).map((c) => monthKey(c.time)));
+  // Exactly the 12 most recent calendar months, the current (partial) one included.
+  const last12 = new Set(monthRange(now - 400 * DAY, now).slice(-12));
+  const months = new Set(d.main.map((c) => monthKey(c.time)).filter((k) => last12.has(k)));
   const historyCovers = d.first ? d.first.time <= windowStart || analysis.coverage.complete : false;
   const activeMonths = months.size;
   checks.push({

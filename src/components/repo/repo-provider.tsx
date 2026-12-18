@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useNow } from "@/lib/hooks";
 import { analyzeRepository, loadBranchInto, loadMoreHistory, type Progress } from "@/lib/analyzer/run";
 import { ApiError, describeError } from "@/lib/analyzer/api";
 import { buildDemoAnalysis } from "@/lib/demo/demo-data";
 import { getCachedAnalysis, putAnalysis, recordHistory } from "@/lib/storage/db";
-import { getSettings } from "@/lib/storage/settings";
+import { getSettings, useSettings } from "@/lib/storage/settings";
 import type { Analysis, ApiErrorCode } from "@/lib/types";
 import { isDemo } from "@/lib/validation/repo";
 import { useSession } from "@/components/session";
@@ -36,6 +37,7 @@ const RepoContext = React.createContext<RepoCtx | null>(null);
 export function RepoProvider({ owner, repo, children }: { owner: string; repo: string; children: React.ReactNode }) {
   const demo = isDemo(owner, repo);
   const { session, loading: sessionLoading } = useSession();
+  const settings = useSettings();
   const [status, setStatus] = React.useState<RepoStatus>(demo ? "ready" : "idle");
   const [analysis, setAnalysis] = React.useState<Analysis | null>(() => (demo ? buildDemoAnalysis() : null));
   const [progress, setProgress] = React.useState<Progress | null>(null);
@@ -148,8 +150,9 @@ export function RepoProvider({ owner, repo, children }: { owner: string; repo: s
     [demo, persist],
   );
 
-  const ttl = getSettings().cacheTtlHours * 3_600_000;
-  const stale = fromCache && cachedAt !== null && Date.now() - cachedAt > ttl;
+  const now = useNow();
+  const ttl = settings.cacheTtlHours * 3_600_000;
+  const stale = fromCache && cachedAt !== null && now - cachedAt > ttl;
 
   const value: RepoCtx = { owner, repo, status, analysis, progress, error, fromCache, cachedAt, stale, isDemo: demo, persisted, analyze, cancel, loadBranch, loadOlder, updateAnalysis };
   return <RepoContext.Provider value={value}>{children}</RepoContext.Provider>;

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, Treemap, XAxis, YAxis } from "recharts";
 import { monthLabel } from "@/lib/format";
 import { OTHER, SERIES } from "./chart-card";
 
@@ -108,8 +108,59 @@ export function HorizontalBars({ data, color = SERIES[0], valueLabel = "Commits"
         <XAxis type="number" hide allowDecimals={false} />
         <YAxis type="category" dataKey="name" {...axisProps} width={110} tickFormatter={(v: string) => (v.length > 16 ? `${v.slice(0, 15)}…` : v)} />
         <Tooltip content={(p) => <TooltipBox active={p.active} payload={p.payload} label={p.label} />} cursor={{ fill: "color-mix(in srgb, var(--foreground) 5%, transparent)" }} />
-        <Bar dataKey="value" name={valueLabel} fill={color} radius={[0, 4, 4, 0]} maxBarSize={18} />
+        <Bar dataKey="value" name={valueLabel} fill={color} radius={[0, 4, 4, 0]} maxBarSize={18}>
+          {data.map((d) => (
+            <Cell key={d.name} fill={d.color ?? color} />
+          ))}
+        </Bar>
       </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+const HEAT = ["var(--heat-1)", "var(--heat-2)", "var(--heat-3)", "var(--heat-4)"];
+
+interface TreemapItem {
+  name: string;
+  size: number;
+  commits: number;
+  [k: string]: unknown;
+}
+
+/** Directory treemap: area = files changed, color = how often they changed (one sequential hue). */
+export function FileTreemap({ data, max, onSelect }: { data: TreemapItem[]; max: number; onSelect?: (name: string) => void }) {
+  const step = (n: number) => Math.min(3, Math.floor((n / Math.max(max, 1)) * 3.999));
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <Treemap
+        data={data}
+        dataKey="size"
+        isAnimationActive={false}
+        stroke="var(--card)"
+        onClick={(node) => onSelect?.(String((node as { name?: string }).name ?? ""))}
+        content={(props: { x?: number; y?: number; width?: number; height?: number; name?: string; commits?: number; depth?: number }) => {
+          const { x = 0, y = 0, width = 0, height = 0, name = "", commits = 0, depth = 1 } = props;
+          if (depth !== 1) return <g />;
+          const i = step(commits);
+          const ink = `var(--heat-ink-${i + 1})`;
+          return (
+            <g style={{ cursor: onSelect ? "pointer" : undefined }}>
+              <rect x={x} y={y} width={width} height={height} rx={4} fill={HEAT[i]} stroke="var(--card)" strokeWidth={2} />
+              {width > 60 && height > 28 && (
+                <>
+                  <text x={x + 8} y={y + 18} fontSize={12} fill={ink} stroke="none" fontWeight={500}>
+                    {name.length > width / 7 ? `${name.slice(0, Math.max(3, Math.floor(width / 7) - 1))}…` : name}
+                  </text>
+                  <text x={x + 8} y={y + 33} fontSize={11} fill={ink} stroke="none" opacity={0.8}>
+                    {commits} changes
+                  </text>
+                </>
+              )}
+              <title>{`${name}: ${commits} file changes`}</title>
+            </g>
+          );
+        }}
+      />
     </ResponsiveContainer>
   );
 }

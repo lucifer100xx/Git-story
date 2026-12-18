@@ -20,28 +20,44 @@ interface Ctx {
 
 const SessionContext = React.createContext<Ctx | null>(null);
 
+const ANONYMOUS: SessionInfo = { authEnabled: false, serverToken: false, user: null };
+
+/** Returns null when the session endpoint can't be reached (e.g. offline). */
+async function fetchSession(): Promise<SessionInfo | null> {
+  try {
+    const res = await fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" });
+    return res.ok ? ((await res.json()) as SessionInfo) : ANONYMOUS;
+  } catch {
+    return null;
+  }
+}
+
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = React.useState<SessionInfo | null>(null);
   const [loading, setLoading] = React.useState(true);
 
   const refresh = React.useCallback(async () => {
-    try {
-      const res = await fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" });
-      if (res.ok) setSession((await res.json()) as SessionInfo);
-      else setSession({ authEnabled: false, serverToken: false, user: null });
-    } catch {
-      setSession((s) => s ?? { authEnabled: false, serverToken: false, user: null });
-    } finally {
-      setLoading(false);
-    }
+    const next = await fetchSession();
+    setSession((s) => next ?? s ?? ANONYMOUS);
+    setLoading(false);
   }, []);
 
   React.useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let alive = true;
+    fetchSession().then((next) => {
+      if (!alive) return;
+      setSession(next ?? ANONYMOUS);
+      setLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const signIn = React.useCallback((returnTo?: string) => {
     const target = returnTo ?? window.location.pathname + window.location.search;
+    // A full navigation is required: the login route answers with a redirect to GitHub.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign(`/api/auth/login?returnTo=${encodeURIComponent(target)}`);
   }, []);
 

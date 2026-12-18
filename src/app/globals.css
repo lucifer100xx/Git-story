@@ -51,6 +51,11 @@
   --heat-2: #e3a07a;
   --heat-3: #cf7445;
   --heat-4: #a24d24;
+  /* Label ink that stays readable on each heat step. */
+  --heat-ink-1: #242424;
+  --heat-ink-2: #242424;
+  --heat-ink-3: #ffffff;
+  --heat-ink-4: #ffffff;
   --grid: #e9e4db;
   --radius: 0.75rem;
 }
@@ -97,6 +102,10 @@
   --heat-2: #7f4429;
   --heat-3: #b9603a;
   --heat-4: #ee9a6e;
+  --heat-ink-1: #f1eee8;
+  --heat-ink-2: #f1eee8;
+  --heat-ink-3: #ffffff;
+  --heat-ink-4: #1d1b19;
   --grid: #2f2c28;
 }
 

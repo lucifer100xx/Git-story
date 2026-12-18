@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useNow } from "@/lib/hooks";
 import Link from "next/link";
 import { ArrowRight, BookOpenText, CalendarClock, CircleDot, GitBranch, GitCommitHorizontal, GitFork, History, Scale, Star, Tag, Users } from "lucide-react";
 import { useAnalysis, useRepo } from "@/components/repo/repo-provider";
 import { CoverageNotice } from "@/components/repo/repo-chrome";
-import { Avatar, ExternalLink, SectionTitle, Stat } from "@/components/common";
+import { Avatar, ExternalLink, Stat } from "@/components/common";
 import { ChartCard, OTHER, SERIES } from "@/components/charts/chart-card";
 import { HorizontalBars, MonthlyBars, StackedMonthly } from "@/components/charts/lazy";
 import { LanguageBar } from "@/components/charts/language-bar";
@@ -58,6 +59,7 @@ function CoverageCard() {
 
 export function OverviewView() {
   const a = useAnalysis();
+  const now = useNow();
   const { owner, repo } = useRepo();
   const d = derive(a);
   const base = repoBase(owner, repo);
@@ -120,7 +122,7 @@ export function OverviewView() {
         <Stat label="Stars" icon={Star} value={compact(r.stars)} />
         <Stat label="Forks" icon={GitFork} value={compact(r.forks)} />
         <Stat label="Open issues & PRs" icon={CircleDot} value={compact(r.openIssues)} hint="GitHub counts both" />
-        <Stat label="Repository age" icon={CalendarClock} value={Number.isFinite(created) ? duration(Date.now() - created) : "—"} hint={`Created ${fmtDate(created)}`} />
+        <Stat label="Repository age" icon={CalendarClock} value={Number.isFinite(created) ? duration(now - created) : "—"} hint={`Created ${fmtDate(created)}`} />
         <Stat
           label="Commits"
           icon={GitCommitHorizontal}
