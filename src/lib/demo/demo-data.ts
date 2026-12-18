@@ -129,7 +129,8 @@ export function buildDemoAnalysis(now = Date.now()): Analysis {
   const subjectFor = (category: string, area: string) => {
     const tmpl = pick(SUBJECTS[category] ?? SUBJECTS.feature);
     const s = tmpl.replace("{x}", pick(THINGS[area] ?? ["things"])).replace("{a}", area).replace("{n}", String(1 + Math.floor(rand() * 4))).replace("{m}", String(5 + Math.floor(rand() * 3)));
-    const conventional = rand() < 0.55 && !/^[a-z]+(\(.+\))?:/.test(s);
+    if (/^[a-z]+(\(.+\))?:/.test(s)) return s;
+    const conventional = rand() < 0.55;
     const prefix = { feature: "feat", fix: "fix", refactor: "refactor", docs: "docs", test: "test", build: "build", ci: "ci", deps: "chore" }[category] ?? "chore";
     if (conventional) return `${prefix}(${area}): ${s}`;
     return s.charAt(0).toUpperCase() + s.slice(1);
@@ -163,7 +164,7 @@ export function buildDemoAnalysis(now = Date.now()): Analysis {
           const c = makeCommit(i === 0 ? subjectFor("feature", area) : subjectFor(pick(["feature", "test", "fix"]), area), author, bt, [head], makeFiles(i === 0 ? "feature" : "test", area));
           head = c.sha;
         }
-        if (rand() < 0.08 && unmerged.length < 3) {
+        if (rand() < 0.08 && unmerged.length < 3 && !unmerged.some((u) => u.name === branch)) {
           unmerged.push({ name: branch, sha: head });
           continue;
         }

@@ -1,0 +1,10 @@
+{
+  "name": "GitStory",
+  "short_name": "GitStory",
+  "description": "Every commit has a story.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F7F4",
+  "theme_color": "#C56D45",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

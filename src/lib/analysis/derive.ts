@@ -99,6 +99,23 @@ export function authorKeyOf(c: Pick<Commit, "authorLogin" | "authorName">): stri
   return c.authorLogin ? c.authorLogin.toLowerCase() : `name:${c.authorName.trim().toLowerCase()}`;
 }
 
+export function enrichCommit(c: Commit, onDefault: boolean): EnrichedCommit {
+  const cls = classifyCommit(c);
+  const t = Date.parse(c.date);
+  return {
+    ...c,
+    subject: subjectOf(c.message),
+    category: cls.category,
+    categorySource: cls.source,
+    scopeLabel: cls.scope,
+    breaking: cls.breaking,
+    time: Number.isFinite(t) ? t : 0,
+    authorKey: authorKeyOf(c),
+    authorDisplay: c.authorLogin ?? c.authorName,
+    onDefault,
+  };
+}
+
 const cache = new WeakMap<Analysis, Derived>();
 
 export function derive(analysis: Analysis): Derived {
@@ -113,22 +130,7 @@ function computeDerived(analysis: Analysis): Derived {
   const mainCount = analysis.coverage.commitsFetched;
   const mainSet = new Set(analysis.commits.slice(0, mainCount).map((c) => c.sha));
 
-  const all: EnrichedCommit[] = analysis.commits.map((c) => {
-    const cls = classifyCommit(c);
-    const t = Date.parse(c.date);
-    return {
-      ...c,
-      subject: subjectOf(c.message),
-      category: cls.category,
-      categorySource: cls.source,
-      scopeLabel: cls.scope,
-      breaking: cls.breaking,
-      time: Number.isFinite(t) ? t : 0,
-      authorKey: authorKeyOf(c),
-      authorDisplay: c.authorLogin ?? c.authorName,
-      onDefault: mainSet.has(c.sha),
-    };
-  });
+  const all: EnrichedCommit[] = analysis.commits.map((c) => enrichCommit(c, mainSet.has(c.sha)));
   const bySha = new Map(all.map((c) => [c.sha, c]));
   const children = new Map<string, string[]>();
   for (const c of all) {

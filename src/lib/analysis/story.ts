@@ -366,7 +366,9 @@ function describeChapter(
   // Evidence: first commit, notable PR merges, breaking changes, largest change.
   const evidence: StoryEvidence[] = [];
   const pushEv = (c: EnrichedCommit, reason: string) => {
-    if (!evidence.some((e) => e.sha === c.sha)) evidence.push({ sha: c.sha, subject: c.subject, htmlUrl: c.htmlUrl, reason });
+    const pr = c.category === "merge" ? pullRequestOf(c.message) : null;
+    const subject = pr?.title ? `PR #${pr.number}: ${pr.title}` : c.subject;
+    if (!evidence.some((e) => e.sha === c.sha)) evidence.push({ sha: c.sha, subject, htmlUrl: c.htmlUrl, reason });
   };
   pushEv(cs[0], index === 0 ? "Earliest commit in this chapter" : "Opens the chapter");
   cs.filter((c) => c.breaking).slice(0, 2).forEach((c) => pushEv(c, "Marked as a breaking change"));

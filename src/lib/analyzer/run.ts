@@ -305,3 +305,43 @@ export async function loadBranchInto(analysis: Analysis, branch: string, signal:
     rateLimit: r.meta.rateLimit ?? analysis.rateLimit,
   };
 }
+
+/** Fetch older default-branch history (next pages) and merge it into the analysis. */
+export async function loadMoreHistory(analysis: Analysis, pages: number, signal: AbortSignal): Promise<Analysis> {
+  const owner = analysis.repo.owner;
+  const repo = analysis.repo.name;
+  const mainCount = analysis.coverage.commitsFetched;
+  const main = analysis.commits.slice(0, mainCount);
+  let extra = analysis.commits.slice(mainCount);
+  const known = new Set(main.map((c) => c.sha));
+  const added: Commit[] = [];
+  let complete = false;
+  let rateLimit = analysis.rateLimit;
+  const startPage = Math.floor(mainCount / 100) + 1;
+  for (let page = startPage; page < startPage + pages; page++) {
+    const r = await apiGet<Commit[]>("commits", { owner, repo, sha: analysis.repo.defaultBranch, page }, signal);
+    rateLimit = r.meta.rateLimit ?? rateLimit;
+    for (const c of r.data) if (!known.has(c.sha)) {
+      known.add(c.sha);
+      added.push(c);
+    }
+    if (!r.meta.link?.next) {
+      complete = true;
+      break;
+    }
+  }
+  extra = extra.filter((c) => !known.has(c.sha));
+  const fetched = mainCount + added.length;
+  const total = analysis.coverage.totalCommits;
+  const isComplete = complete || (total !== null && fetched >= total);
+  const notes = analysis.coverage.notes.filter((n) => !/^Analyzed the /.test(n));
+  if (!isComplete) {
+    notes.unshift(total ? `Analyzed the ${fetched.toLocaleString()} most recent of ${total.toLocaleString()} commits on ${analysis.repo.defaultBranch}.` : `Analyzed the ${fetched.toLocaleString()} most recent commits on ${analysis.repo.defaultBranch}; older history was not fetched.`);
+  }
+  return {
+    ...analysis,
+    commits: [...main, ...added, ...extra],
+    coverage: { ...analysis.coverage, commitsFetched: fetched, complete: isComplete, commitLimit: Math.max(analysis.coverage.commitLimit, fetched), notes },
+    rateLimit,
+  };
+}
