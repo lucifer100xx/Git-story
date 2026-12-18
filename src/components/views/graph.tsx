@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { pluralize } from "@/lib/analysis/text";
 import dynamic from "next/dynamic";
 import type { Edge, Node } from "@xyflow/react";
 import { GitBranchPlus, Layers, Loader2, Maximize2, Minimize2, Search, X } from "lucide-react";
@@ -217,7 +218,7 @@ export function GraphView() {
             </Button>
           )}
           <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-card/90 px-2 py-1 text-xs text-muted-foreground shadow-soft">
-            {num(shownCommits)} of {num(d.all.length)} commits · {num(totalRows)} rows · {layout.laneCount} lanes
+            {num(shownCommits)} of {pluralize(d.all.length, "commit")} · {pluralize(totalRows, "row")} · {pluralize(layout.laneCount, "lane")}
           </div>
         </div>
         <aside className="rounded-xl border border-border bg-card p-4 shadow-soft" aria-live="polite">

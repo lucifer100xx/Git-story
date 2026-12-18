@@ -177,7 +177,7 @@ export function CoverageBadge() {
   const c = analysis.coverage;
   if (analysis.scope === "demo") return null;
   return c.complete ? (
-    <Tooltip content={`All ${num(c.commitsFetched)} commits on ${analysis.repo.defaultBranch} were analyzed.`}>
+    <Tooltip content={`${c.commitsFetched === 1 ? "The only commit" : `All ${num(c.commitsFetched)} commits`} on ${analysis.repo.defaultBranch} ${c.commitsFetched === 1 ? "was" : "were"} analyzed.`}>
       <Badge variant="success" tabIndex={0}>
         <CheckCircle2 /> Complete history
       </Badge>

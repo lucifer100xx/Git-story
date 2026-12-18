@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { pluralize } from "@/lib/analysis/text";
 import { ExternalLink as ExternalIcon, Info, Search } from "lucide-react";
 import { useAnalysis } from "@/components/repo/repo-provider";
 import { CoverageNotice } from "@/components/repo/repo-chrome";
@@ -101,7 +102,7 @@ function Profile({ author, months, hasFiles, reported, isDemo }: { author: Autho
               {files.map(([f, n]) => (
                 <li key={f} className="flex items-center justify-between gap-3 py-1.5 text-sm">
                   <span className="truncate font-mono text-xs">{f}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{n} commits</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{pluralize(n, "commit")}</span>
                 </li>
               ))}
             </ul>
@@ -152,7 +153,7 @@ export function ContributorsView() {
 
   return (
     <div>
-      <PageHeader eyebrow="Contributors" title="The people behind the commits" description={`${num(d.authors.length)} authors appear in ${num(total)} analyzed commits${a.contributors.length ? `; GitHub lists ${num(a.contributors.length)}${a.coverage.contributorsComplete ? "" : "+"} contributors on the default branch` : ""}.`} />
+      <PageHeader eyebrow="Contributors" title="The people behind the commits" description={`${pluralize(d.authors.length, "author")} ${d.authors.length === 1 ? "appears" : "appear"} in ${pluralize(total, "analyzed commit")}${a.contributors.length ? `; GitHub lists ${num(a.contributors.length)}${a.coverage.contributorsComplete ? "" : "+"} contributors on the default branch` : ""}.`} />
       <div className="mb-6 flex gap-3 rounded-xl border border-border bg-subtle px-4 py-3 text-sm">
         <Info className="mt-0.5 size-4 shrink-0 text-secondary" />
         <p className="text-muted-foreground">

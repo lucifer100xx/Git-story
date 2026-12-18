@@ -37,8 +37,15 @@ Each phase was checked with typecheck, lint, unit tests and, from phase 4 on, br
 
 ## Phase 7: Quality and docs
 - `npm run check`: typecheck, ESLint (including React Compiler purity and effect rules), unit tests, production build.
+- Vitest: 63 unit tests, including the analyzer's fetch flow with a stubbed API.
 - Playwright: 25 tests across desktop and mobile, including API hardening checks.
 - README, ARCHITECTURE, ROADMAP, `.env.example`.
 
 ## Verified against real data
-See the end of this file for the most recent smoke test.
+Smoke test on 2026-12-18 against this project's own public repository through a production build: full analysis in about 5 seconds, every repository page rendered without console errors.
+
+It surfaced a real edge case: GitHub reported `main` as the default branch while the only branch was a feature branch. GitStory used to call that repository empty. The analyzer now falls back to an existing branch (preferring main, master, trunk, develop) and states the substitution in the coverage notes. Covered by `src/lib/analyzer/run.test.ts`.
+
+It also turned up "1 authors"-style plurals on small repositories, now fixed across views.
+
+Broader real-repository testing was limited by the build environment's network policy (anonymous GitHub quota only), so large-repository behavior is covered by unit tests on the analysis engine rather than live runs.

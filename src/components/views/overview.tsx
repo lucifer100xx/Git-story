@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { pluralize } from "@/lib/analysis/text";
 import { useNow } from "@/lib/hooks";
 import Link from "next/link";
 import { ArrowRight, BookOpenText, CalendarClock, CircleDot, GitBranch, GitCommitHorizontal, GitFork, History, Scale, Star, Tag, Users } from "lucide-react";
@@ -26,9 +27,9 @@ function CoverageCard() {
   const a = useAnalysis();
   const c = a.coverage;
   const rows: [string, React.ReactNode, boolean][] = [
-    ["Default-branch history", c.complete ? `All ${num(c.commitsFetched)} commits` : `${num(c.commitsFetched)}${c.totalCommits ? ` of ${num(c.totalCommits)}` : ""} commits (limit ${num(c.commitLimit)})`, c.complete],
+    ["Default-branch history", c.complete ? c.commitsFetched === 1 ? "The only commit" : `All ${num(c.commitsFetched)} commits` : `${num(c.commitsFetched)}${c.totalCommits ? ` of ${num(c.totalCommits)}` : ""} commits (limit ${num(c.commitLimit)})`, c.complete],
     ["Other branches", c.branchesTotal <= 1 ? "Only one branch" : `${c.branchesLoaded.length} of ${c.branchesTotal - 1} loaded (recent commits)`, c.branchesTotal <= 1 || c.branchesLoaded.length >= c.branchesTotal - 1],
-    ["Line statistics", c.statsSource === "graphql" ? "Every analyzed commit" : c.statsSource === "details" ? `${num(c.fileDetailCommits)} commits` : "Not available", c.statsSource === "graphql"],
+    ["Line statistics", c.statsSource === "graphql" ? "Every analyzed commit" : c.statsSource === "details" ? pluralize(c.fileDetailCommits, "commit") : "Not available", c.statsSource === "graphql"],
     ["Changed files", c.fileDetailCommits ? `${num(c.fileDetailCommits)} most recent commits` : "Not fetched", c.fileDetailCommits >= c.commitsFetched],
     ["Contributors list", c.contributorsComplete ? "Complete" : "Partial", c.contributorsComplete],
     ["Releases and tags", c.releasesComplete && c.tagsComplete ? "Complete" : "Partial", c.releasesComplete && c.tagsComplete],
@@ -131,7 +132,7 @@ export function OverviewView() {
           value={a.coverage.totalCommits !== null ? compact(a.coverage.totalCommits) : `${compact(a.coverage.commitsFetched)}+`}
           hint={a.coverage.complete ? "All analyzed" : `${num(a.coverage.commitsFetched)} analyzed`}
         />
-        <Stat label="Contributors" icon={Users} value={a.contributors.length ? `${compact(a.contributors.length)}${a.coverage.contributorsComplete ? "" : "+"}` : compact(d.authors.length)} hint={`${num(d.authors.length)} authors in analyzed history`} />
+        <Stat label="Contributors" icon={Users} value={a.contributors.length ? `${compact(a.contributors.length)}${a.coverage.contributorsComplete ? "" : "+"}` : compact(d.authors.length)} hint={`${pluralize(d.authors.length, "author")} in analyzed history`} />
         <Stat label="Branches" icon={GitBranch} value={`${num(a.branches.length)}${a.coverage.branchesComplete ? "" : "+"}`} />
         <Stat label="Releases" icon={Tag} value={`${num(a.releases.length)}${a.coverage.releasesComplete ? "" : "+"}`} hint={`${num(a.tags.length)} tags`} />
         <Stat label="Latest commit" icon={History} value={d.last ? ago(d.last.time) : "—"} hint={d.last ? fmtDate(d.last.time) : undefined} className="col-span-2 sm:col-span-1 xl:col-span-2" />
@@ -227,7 +228,7 @@ export function OverviewView() {
                   <span className="text-xs text-muted-foreground">
                     {fmtDate(x.first, { year: "numeric", month: "short" })} – {fmtDate(x.last, { year: "numeric", month: "short" })}
                   </span>
-                  <span className="w-20 text-right text-sm tabular-nums">{num(x.commits)} commits</span>
+                  <span className="w-20 text-right text-sm tabular-nums">{pluralize(x.commits, "commit")}</span>
                 </li>
               ))}
             </ul>

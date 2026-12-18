@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { pluralize } from "@/lib/analysis/text";
 
 const CELL = 11;
 const GAP = 3;
@@ -31,7 +32,7 @@ export function ActivityCalendar({ days, year }: { days: Map<string, number>; ye
   });
   return (
     <div className="overflow-x-auto">
-      <svg width={width} height={7 * (CELL + GAP) + 20} role="img" aria-label={`${total} commits in ${year}`} className="block">
+      <svg width={width} height={7 * (CELL + GAP) + 20} role="img" aria-label={`${pluralize(total, "commit")} in ${year}`} className="block">
         {months.map(({ m, x }) => (
           <text key={m} x={24 + x * (CELL + GAP)} y={10} fontSize={10} fill="var(--muted-foreground)">
             {new Date(Date.UTC(year, m, 1)).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}
@@ -49,7 +50,7 @@ export function ActivityCalendar({ days, year }: { days: Map<string, number>; ye
         ))}
       </svg>
       <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span>{total} commits in {year}</span>
+        <span>{pluralize(total, "commit")} in {year}</span>
         <span className="ml-auto">Less</span>
         {HEAT.map((h) => (
           <span key={h} className="inline-block size-2.5 rounded-sm" style={{ background: h }} />

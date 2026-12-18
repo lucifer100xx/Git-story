@@ -92,7 +92,21 @@ export async function analyzeRepository(owner: string, repo: string, opts: Analy
     }
   };
 
-  const [languages, contributorsRes, branchesRes, tagsRes, releasesRes, countRes, tree] = await Promise.all([
+  const loadCount = () =>
+    soft("Commit count", async () => {
+      const r = await apiGet<{ count: number }>("commit-count", { ...canonical, sha: meta.defaultBranch }, signal);
+      track(r.meta.rateLimit);
+      return r.data.count;
+    }, null as number | null);
+  const loadTree = () =>
+    soft("File tree", async () => {
+      const r = await apiGet<RepoTree>("tree", { ...canonical, sha: meta.defaultBranch }, signal);
+      track(r.meta.rateLimit);
+      return r.data;
+    }, null as RepoTree | null);
+
+  // eslint-disable-next-line prefer-const -- countRes and tree are re-fetched if the default branch is missing
+  let [languages, contributorsRes, branchesRes, tagsRes, releasesRes, countRes, tree] = await Promise.all([
     soft("Languages", async () => {
       const r = await apiGet<Record<string, number>>("languages", canonical, signal);
       track(r.meta.rateLimit);
@@ -102,17 +116,22 @@ export async function analyzeRepository(owner: string, repo: string, opts: Analy
     soft("Branches", () => listAll<Branch>("branches", canonical, MAX_LIST_PAGES.branches, signal, track), { items: [] as Branch[], complete: false }),
     soft("Tags", () => listAll<Tag>("tags", canonical, MAX_LIST_PAGES.tags, signal, track), { items: [] as Tag[], complete: false }),
     soft("Releases", () => listAll<Release>("releases", canonical, MAX_LIST_PAGES.releases, signal, track), { items: [] as Release[], complete: false }),
-    soft("Commit count", async () => {
-      const r = await apiGet<{ count: number }>("commit-count", { ...canonical, sha: meta.defaultBranch }, signal);
-      track(r.meta.rateLimit);
-      return r.data.count;
-    }, null as number | null),
-    soft("File tree", async () => {
-      const r = await apiGet<RepoTree>("tree", { ...canonical, sha: meta.defaultBranch }, signal);
-      track(r.meta.rateLimit);
-      return r.data;
-    }, null as RepoTree | null),
+    loadCount(),
+    loadTree(),
   ]);
+
+  // GitHub can report a default branch that no longer exists (for example, a new
+  // repository whose only branch is a feature branch). Analyze an existing branch
+  // instead of calling the repository empty, and say so.
+  const branchNames = new Set(branchesRes.items.map((b) => b.name));
+  if (branchesRes.complete && branchesRes.items.length > 0 && !branchNames.has(meta.defaultBranch)) {
+    const missing = meta.defaultBranch;
+    const pick = ["main", "master", "trunk", "develop"].find((n) => branchNames.has(n)) ?? [...branchesRes.items].sort((x, y) => x.name.localeCompare(y.name))[0].name;
+    for (let i = notes.length - 1; i >= 0; i--) if (/^(Commit count|File tree) /.test(notes[i])) notes.splice(i, 1);
+    meta.defaultBranch = pick;
+    [countRes, tree] = await Promise.all([loadCount(), loadTree()]);
+    notes.unshift(`GitHub lists "${missing}" as the default branch, but no such branch exists. GitStory analyzed "${pick}" instead.`);
+  }
 
   // Default branch history
   const bySha = new Map<string, Commit>();

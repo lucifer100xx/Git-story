@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { pluralize } from "@/lib/analysis/text";
 import { ChevronDown, ChevronRight, ExternalLink as ExternalIcon, File, FileMinus, FilePlus, FileSymlink, Folder, Loader2, Search } from "lucide-react";
 import { useAnalysis } from "@/components/repo/repo-provider";
 import { CoverageNotice } from "@/components/repo/repo-chrome";
@@ -138,7 +139,7 @@ function FileHistory({ path }: { path: string }) {
         <Stat label="Commits touching file" value={`${num(events.length)}${complete ? "" : "+"}`} hint={complete ? "Full path history" : "First 300 from GitHub"} />
         <Stat label={complete ? "First appeared" : "Earliest loaded"} value={oldest ? fmtDate(oldest.commit.time, { month: "short", year: "numeric" }) : "—"} hint={oldest ? `${oldest.commit.sha.slice(0, 7)} by ${oldest.commit.authorDisplay}` : undefined} />
         <Stat label="Latest change" value={events[0] ? fmtDate(events[0].commit.time, { month: "short", year: "numeric" }) : "—"} />
-        <Stat label="Lines (known)" value={known.length ? `+${num(adds)} −${num(dels)}` : "—"} hint={known.length ? `from ${known.length} commits with details` : "Open a commit to load its diff"} />
+        <Stat label="Lines (known)" value={known.length ? `+${num(adds)} −${num(dels)}` : "—"} hint={known.length ? `from ${pluralize(known.length, "commit")} with details` : "Open a commit to load its diff"} />
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground">Top contributors:</span>

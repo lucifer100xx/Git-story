@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { pluralize } from "@/lib/analysis/text";
 import { useNow } from "@/lib/hooks";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Expand, Shrink, X } from "lucide-react";
@@ -209,7 +210,7 @@ export function PresentView() {
               <li key={r.name} className="rounded-xl border border-border bg-card px-4 py-3 shadow-soft">
                 <p className="font-serif text-xl font-semibold">{r.name}</p>
                 <p className="text-sm text-muted-foreground">{fmtDate(r.time)}</p>
-                {r.commitsSincePrevious !== null && <p className="text-xs text-muted-foreground">{num(r.commitsSincePrevious)} commits</p>}
+                {r.commitsSincePrevious !== null && <p className="text-xs text-muted-foreground">{pluralize(r.commitsSincePrevious, "commit")}</p>}
               </li>
             ))}
           </ol>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { pluralize } from "@/lib/analysis/text";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { ChevronDown, ChevronRight, ExternalLink as ExternalIcon, FilterX, GitMerge, Loader2, Search } from "lucide-react";
 import { useAnalysis, useRepo } from "@/components/repo/repo-provider";
@@ -67,7 +68,7 @@ function CommitRow({ c, tags, branches, expanded, onToggle }: { c: EnrichedCommi
               {c.additions !== undefined && (
                 <span className="font-mono">
                   <span className="text-success">+{num(c.additions)}</span> <span className="text-destructive">−{num(c.deletions ?? 0)}</span>
-                  {c.changedFiles !== undefined && <span> · {num(c.changedFiles)} files</span>}
+                  {c.changedFiles !== undefined && <span> · {pluralize(c.changedFiles, "file")}</span>}
                 </span>
               )}
               {tags.map((t) => (
@@ -213,7 +214,7 @@ export function TimelineView() {
 
   return (
     <div>
-      <PageHeader eyebrow="Timeline" title="Commit timeline" description={`${num(d.all.length)} commits analyzed, newest first. Expand a commit to see its files and changes.`} />
+      <PageHeader eyebrow="Timeline" title="Commit timeline" description={`${pluralize(d.all.length, "commit")} analyzed, newest first. Expand a commit to see its files and changes.`} />
       <CoverageNotice className="mb-5" />
 
       <div className="sticky top-14 z-20 -mx-4 mb-4 border-b border-border bg-background/95 px-4 py-3 backdrop-blur-sm sm:-mx-8 sm:px-8">
